@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="HomeSafe AI: Sistema de monitoreo eléctrico en tiempo real con detección de anomalías, alertas y seguridad para tu hogar.">
+    <title>HomeSafe AI | Monitoreo Eléctrico Inteligente en Tiempo Real</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --primary-dark: #388E3C;
+            --accent-color: #FFC107;
+            --danger-color: #F44336;
+            --danger-dark: #D32F2F;
+            --warning-bg: #FFF8E1; /* Mejor contraste para advertencia */
+            --warning-text: #5D4037;
+            --background-light: #F8F9FA;
+            --background-dark: #2C3E50;
+            --card-background: #FFFFFF;
+            --text-color-light: #333;
+            --text-color-dark: #ECF0F1;
+            --border-color: #E0E0E0;
+            --shadow-light: 0 4px 10px rgba(0, 0, 0, 0.05);
+            --shadow-hover: 0 8px 20px rgba(0, 0, 0, 0.12);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-light);
+            color: var(--text-color-light);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--background-dark);
+            color: var(--text-color-dark);
+            padding: 1.2rem 2rem;
+            box-shadow: var(--shadow-light);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        header h1 i {
+            color: var(--primary-color);
+        }
+
+        nav {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            color: var(--text-color-dark);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: var(--transition);
+            padding: 0.5rem 0;
+            position: relative;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 0;
+            background-color: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover::after,
+        nav a.active::after {
+            width: 100%;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: var(--primary-color);
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            color: var(--background-dark);
+            text-align: center;
+            margin: 0 0 2.5rem;
+            font-weight: 700;
+        }
+
+        .page-title i {
+            color: var(--primary-color);
+            margin-right: 0.5rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .card {
+            background-color: var(--card-background);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-light);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card h2 {
+            font-size: 1.3rem;
+            color: var(--background-dark);
+            margin: 0 0 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card h2 i {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+        }
+
+        .card .value {
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin: 0.5rem 0;
+            line-height: 1;
+        }
+
+        .card .unit {
+            font-size: 1.1rem;
+            color: #666;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .card .description {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: auto;
+        }
+
+        /* Estados de tarjeta */
+        .card.alert {
+            background-color: var(--danger-color);
+            color: white;
+            border-color: var(--danger-dark);
+            animation: pulse-red 2s infinite;
+        }
+
+        .card.alert h2,
+        .card.alert .value,
+        .card.alert .unit,
+        .card.alert .description {
+            color: white;
+        }
+
+        .card.alert h2 i {
+            color: #FFEB3B;
+        }
+
+        .card.warning {
+            background-color: var(--warning-bg);
+            color: var(--warning-text);
+            border-color: #FFCC80;
+        }
+
+        .card.warning h2,
+        .card.warning .value,
+        .card.warning .unit,
+        .card.warning .description {
+            color: var(--warning-text);
+        }
+
+        .card.warning h2 i {
+            color: #F57C00;
+        }
+
+        /* Lista de anomalías */
+        .anomaly-list {
+            margin-top: 2rem;
+        }
+
+        .anomaly-list h2 {
+            font-size: 1.6rem;
+            color: var(--background-dark);
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .anomaly-list h2 i {
+            color: var(--danger-color);
+        }
+
+        .anomaly-item {
+            background-color: var(--card-background);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 0.8rem;
+            box-shadow: var(--shadow-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid var(--danger-color);
+            transition: var(--transition);
+        }
+
+        .anomaly-item:hover {
+            transform: translateX(4px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .anomaly-item.resolved {
+            border-left-color: var(--primary-color);
+            opacity: 0.85;
+        }
+
+        .anomaly-item div {
+            flex-grow: 1;
+        }
+
+        .anomaly-item .type {
+            font-weight: 600;
+            color: var(--danger-color);
+            font-size: 1rem;
+        }
+
+        .anomaly-item.resolved .type {
+            color: var(--primary-dark);
+        }
+
+        .anomaly-item .timestamp {
+            font-size: 0.85rem;
+            color: #999;
+            margin: 0.2rem 0;
+        }
+
+        .anomaly-item p:last-child {
+            margin: 0.3rem 0 0;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .anomaly-item .status {
+            font-weight: 700;
+            font-size: 0.9rem;
+            min-width: 80px;
+            text-align: right;
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            background-color: rgba(244, 67, 54, 0.1);
+            color: var(--danger-color);
+        }
+
+        .anomaly-item.resolved .status {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: var(--primary-dark);
+        }
+
+        .view-more {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .view-more a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .view-more a:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            background-color: var(--background-dark);
+            color: var(--text-color-dark);
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: auto;
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(244, 67, 54, 0.7); }
+            70% { box-shadow: 0 0 0 16px rgba(244, 67, 54, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(244, 67, 54, 0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            nav {
+                gap: 1rem;
+            }
+
+            nav a {
+                font-size: 0.95rem;
+            }
+
+            .page-title {
+                font-size: 1.7rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+
+            .card .value {
+                font-size: 2.1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding: 1rem;
+            }
+
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            .card {
+                padding: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-content">
+            <h1><i class="fas fa-bolt"></i> HomeSafe AI</h1>
+            <nav>
+                <a href="#dashboard" class="active" aria-current="page">Dashboard</a>
+                <a href="#historial">Historial</a>
+                <a href="#configuracion">Configuración</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container" id="dashboard">
+            <h2 class="page-title"><i class="fas fa-chart-line"></i> Monitoreo Eléctrico en Tiempo Real</h2>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h2><i class="fas fa-bolt"></i> Consumo Actual</h2>
+                    <div class="value">1.48</div>
+                    <div class="unit">kW</div>
+                    <p class="description">Consumo total de la vivienda en este momento.</p>
+                </div>
+
+                <div class="card warning">
+                    <h2><i class="fas fa-exclamation-triangle"></i> Voltaje (Fase 1)</h2>
+                    <div class="value">235</div>
+                    <div class="unit">V</div>
+                    <p class="description">Ligeramente elevado. Monitoreo activo.</p>
+                </div>
+
+                <div class="card alert">
+                    <h2><i class="fas fa-radiation"></i> Corriente (Fase 2)</h2>
+                    <div class="value">18.2</div>
+                    <div class="unit">A</div>
+                    <p class="description">¡Anomalía crítica! Corriente fuera de rango.</p>
+                </div>
+
+                <div class="card">
+                    <h2><i class="fas fa-wave-square"></i> Frecuencia</h2>
+                    <div class="value">59.9</div>
+                    <div class="unit">Hz</div>
+                    <p class="description">Frecuencia estable en la red eléctrica.</p>
+                </div>
+
+                <div class="card">
+                    <h2><i class="fas fa-thermometer-half"></i> Temperatura Cto.</h2>
+                    <div class="value">38.1</div>
+                    <div class="unit">°C</div>
+                    <p class="description">Dentro de límites seguros.</p>
+                </div>
+
+                <div class="card">
+                    <h2><i class="fas fa-exclamation-circle"></i> Anomalías Hoy</h2>
+                    <div class="value">1</div>
+                    <div class="unit">evento</div>
+                    <p class="description">Detecciones en las últimas 24 horas.</p>
+                </div>
+            </div>
+
+            <section class="anomaly-list" id="historial">
+                <h2><i class="fas fa-history"></i> Historial de Anomalías Recientes</h2>
+
+                <div class="anomaly-item">
+                    <div>
+                        <p class="type">Pico de Corriente</p>
+                        <p class="timestamp">2025-11-13 14:35:12</p>
+                        <p>Fase 2 - 18.2 A (Límite: 15 A)</p>
+                    </div>
+                    <span class="status">ACTIVO</span>
+                </div>
+
+                <div class="anomaly-item resolved">
+                    <div>
+                        <p class="type">Baja Tensión</p>
+                        <p class="timestamp">2025-11-13 10:01:05</p>
+                        <p>Fase 1 - 200 V (Límite: 210 V)</p>
+                    </div>
+                    <span class="status">RESUELTO</span>
+                </div>
+
+                <div class="anomaly-item resolved">
+                    <div>
+                        <p class="type">Variación de Frecuencia</p>
+                        <p class="timestamp">2025-11-12 23:10:40</p>
+                        <p>Red - 58.5 Hz (Límite: 59 Hz)</p>
+                    </div>
+                    <span class="status">RESUELTO</span>
+                </div>
+
+                <div class="view-more">
+                    <a href="#historial-completo">Ver historial completo →</a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>© <span id="year">2025</span> <a href="#">HomeSafe AI</a>. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        // Año dinámico
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Resaltar enlace activo
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', function() {
+                document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+  </html>
